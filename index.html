@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APAC Institutional Stablecoin &amp; Tokenised MMF Operator Map</title>
+<meta name="description" content="Ten stablecoin and tokenised money market fund operators active in APAC, compared on licensing, scale, rails and investor access. As of 21 Dec 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230F6B66'/%3E%3Cpath d='M4 4v8M4 5h8M4 8h6M4 11h4' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip-link" href="#operators">Skip to the comparison table</a>
+<div class="page-shell">
+
+  <header>
+    <div class="masthead">
+      <div>
+        <h1>APAC Institutional Stablecoin &amp; Tokenised MMF Operator Map</h1>
+        <p class="standfirst">Who issues, under which APAC regulator, at what disclosed scale, and who can buy. Every figure carries its own as-of date and source.</p>
+      </div>
+      <span class="meta-pill">As of 21 Dec 2026</span>
+    </div>
+    <nav class="page-nav" aria-label="On this page">
+      <a href="#operators">Operator comparison</a>
+      <a href="#scale">Tokenised Treasury scale</a>
+      <a href="#news">Developments</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Regulated operators mapped</div>
+        <div class="kpi-value">10</div>
+        <div class="kpi-sub">Eight have a cited APAC licence, registration or authorised fund. BlackRock and Ondo do not.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Largest tokenised Treasury issuer</div>
+        <div class="kpi-value">$3.3B</div>
+        <div class="kpi-sub">Franklin Templeton, 19 Dec 2026</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Largest institutional stablecoin</div>
+        <div class="kpi-value">$68.84B</div>
+        <div class="kpi-sub">Circle USDC, 20 Dec 2026. Largest of those mapped; USDT is bigger overall but is not mapped here.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">HKMA first-wave licensees</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-sub">HSBC and Anchorpoint, licensed 10 Apr 2026</div>
+      </div>
+    </div>
+
+    <section class="section" id="operators" aria-labelledby="operators-h">
+      <div class="section-head"><h2 id="operators-h">Preliminary product-offering comparison</h2></div>
+
+      <div class="card filters" role="search" aria-label="Filter operators">
+        <div class="filter-row" role="group" aria-labelledby="fl-c"><span class="filter-label" id="fl-c">Category</span><div class="filter-group" data-gate="category"></div></div>
+        <div class="filter-row" role="group" aria-labelledby="fl-j"><span class="filter-label" id="fl-j">APAC jurisdiction</span><div class="filter-group" data-gate="jurisdiction"></div></div>
+        <div class="filter-row" role="group" aria-labelledby="fl-a"><span class="filter-label" id="fl-a">Access tier</span><div class="filter-group" data-gate="access"></div></div>
+        <div class="filter-row">
+          <label class="filter-label" for="q">Keyword</label>
+          <div class="filter-group search-group">
+            <input class="search-input" id="q" type="search" autocomplete="off" placeholder="e.g. HKDAP, Securitize, PayMe">
+            <button type="button" class="text-button" id="reset" hidden>Clear all filters</button>
+          </div>
+        </div>
+        <div class="match-summary">
+          <p id="summary" role="status"></p>
+          <ul id="gate-notes" class="gate-notes"></ul>
+        </div>
+      </div>
+
+      <div class="card card-flush" id="table-card">
+        <table class="data-table op-table" role="table" aria-label="Operators compared">
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col">Operator &amp; product</th>
+            <th role="columnheader" scope="col">Category</th>
+            <th role="columnheader" scope="col">Primary APAC licensing / regulator</th>
+            <th role="columnheader" scope="col" class="num">Verified scale / AUM</th>
+            <th role="columnheader" scope="col">Primary chains / rails</th>
+            <th role="columnheader" scope="col">Institutional access</th>
+            <th role="columnheader" scope="col">Click to inspect</th>
+          </tr></thead>
+          <tbody id="rows" role="rowgroup"></tbody>
+        </table>
+        <div class="empty-state" id="empty" hidden></div>
+      </div>
+      <p class="table-note">“Not publicly disclosed” means the sources cited on this page do not state it. Check the operator’s own documents before relying on it.</p>
+
+      <details class="excluded" id="excluded" hidden>
+        <summary id="excluded-h"></summary>
+        <ul id="excluded-list"></ul>
+      </details>
+    </section>
+
+    <section class="section" id="scale" aria-labelledby="scale-h">
+      <div class="section-head"><h2 id="scale-h">Tokenised Treasury and MMF scale</h2></div>
+      <div class="card chart-layout">
+        <div>
+          <h3>Franklin Templeton leads the four issuers with a disclosed figure</h3>
+          <p class="chart-sub">US$ billions, each at its own as-of date. Select a bar to open that operator. The filters above do not change this chart.</p>
+          <div id="chart" class="chart"></div>
+        </div>
+        <div class="chart-notes">
+          <h3>Before you compare</h3>
+          <ul>
+            <li><strong>Do not add the bars together.</strong> Ondo’s OUSG is itself backed by BUIDL and BENJI, among other funds, so a total would count some assets twice.</li>
+            <li><strong>The scopes differ.</strong> Franklin Templeton is an issuer total, Ondo combines USDY and OUSG, and USYC and BUIDL are single products.</li>
+            <li><strong>BUIDL is shown twice</strong> because the sources give two readings, $2.38B in November and $2.08B in December 2026.</li>
+            <li><strong>ChinaAMC is absent</strong> because its fund size is not publicly disclosed in the cited sources.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="news" aria-labelledby="news-h">
+      <div class="section-head"><h2 id="news-h">Ongoing developments and news log</h2></div>
+      <div class="card">
+        <div class="news-controls">
+          <div class="filter-row" role="group" aria-labelledby="fl-n"><span class="filter-label" id="fl-n">Category</span><div class="filter-group" id="news-cats"></div></div>
+          <div class="filter-row"><label class="filter-label" for="news-op">Operator</label><div class="filter-group"><select id="news-op" class="select"></select></div></div>
+        </div>
+        <div class="news-bar">
+          <p id="news-summary" role="status"></p>
+          <button type="button" class="filter-pill" id="export">Export Filtered JSON</button>
+        </div>
+        <ol class="news-list" id="news-list"></ol>
+        <div class="empty-state" id="news-empty" hidden></div>
+        <p class="table-note" id="export-note"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="source-footer" id="sources">
+    <h2>Sources and methodology</h2>
+    <p>Every figure and date here comes from the public sources below, retrieved on 21 Dec 2026. Many are secondary: trade press, industry guides and data aggregators. Those published by a regulator, standard-setter or industry body are marked “Official”, and those published by a company named on this page are marked “Issuer”.</p>
+    <p><strong>How filtering works.</strong> Each filter is a pass or fail test, and an operator must pass every one you set. Nothing is scored, weighted or ranked.</p>
+    <ul>
+      <li><strong>Category.</strong> An operator passes if it offers that product type, so Circle passes all three. “Tokenised MMF” includes tokenised Treasury and yield products such as USYC, USDY and OUSG.</li>
+      <li><strong>APAC jurisdiction.</strong> Singapore, Hong Kong and Japan require a cited local licence, registration, authorised fund or registered distributor. “Global / Cross-Border APAC” means global or cross-border reach is cited, or the operator is present in more than one APAC jurisdiction.</li>
+      <li><strong>Access tier.</strong> Each operator sits in one tier. “Institutional Only” means only institutional access is cited. “Retail &amp; Institutional” means a retail channel is cited. “Non-US / APAC Eligible” means the sources say where the product is available but do not fully state which investor classes may use it.</li>
+    </ul>
+    <p><strong>Scale.</strong> Stablecoin figures are tokens in circulation; fund figures are assets or on-chain value. They measure different things and are not ranked against each other.</p>
+    <div id="source-groups"></div>
+    <details class="log" id="log">
+      <summary>Activity log on this device</summary>
+      <p>This page records which operators were shown, filtered out or opened. The log stays in this browser’s local storage, holds the latest 200 entries and is never sent anywhere.</p>
+      <p id="log-count"></p>
+      <ol id="log-list"></ol>
+      <button type="button" class="text-button" id="log-clear">Clear log</button>
+    </details>
+    <p class="disclaimer">Public information only. Not legal, regulatory or investment advice.</p>
+  </footer>
+</div>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+<noscript><p class="page-shell">This page needs JavaScript to show the comparison table, chart and news log.</p></noscript>
+<script src="./app.js"></script>
+</body>
+</html>
