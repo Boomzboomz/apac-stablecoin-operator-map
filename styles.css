@@ -75,7 +75,12 @@ summary { cursor: pointer; font-weight: 600; padding-block: var(--space-1); }
 .chart .base { stroke: var(--border-strong); }
 .bar { cursor: pointer; }
 .bar .fill { fill: var(--accent-teal); }
-.bar.earlier .fill { fill: #8A949C; }
+.bar .fill.range-floor { fill: var(--accent-teal); opacity: 0.28; }
+.bar .range-band { fill: var(--accent-teal); }
+.bar .range-cap { stroke: var(--ink-primary); stroke-width: 1.5; fill: none; }
+.bar:hover .range-band { opacity: 0.82; }
+.filter-pill.is-empty-coverage { border-style: dashed; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .bar .hit { fill: transparent; }
 .bar:hover .fill { opacity: 0.82; }
 .bar:focus { outline: none; }

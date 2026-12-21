@@ -3,7 +3,7 @@
 
   /* ------------------------------------------------------------------ data */
   var AS_OF = "2026-12-21";
-  var ND = "Not publicly disclosed";
+  var ND = "Not stated in cited sources";
 
   // Every source in the research file. kind: official | issuer | undefined (secondary)
   var SOURCES = {
@@ -54,6 +54,7 @@
     ["Also in the research file, not used for a figure on this page", ["insider", "amlzone", "regalert", "regwatch", "gid", "fdic", "fti", "remit", "bis", "dollars", "abs", "hitpay"]]
   ];
 
+  var NO_COVERAGE = "No operators in current verified register for this jurisdiction yet.";
   var GATES = {
     category: {
       label: "Category",
@@ -63,9 +64,11 @@
     },
     jurisdiction: {
       label: "Jurisdiction",
-      options: [["sg", "Singapore (MAS)"], ["hk", "Hong Kong (HKMA/SFC)"], ["jp", "Japan (FSA)"], ["global", "Global / Cross-Border APAC"]],
-      pass: { sg: "has a cited MAS licence or MAS-regulated fund", hk: "has a cited HKMA licence or SFC-authorised fund", jp: "has a cited FSA registration or registered distributor", global: "has cited global reach, or a presence in more than one APAC jurisdiction" },
-      fail: { sg: "has no cited MAS licence or MAS-regulated fund", hk: "has no cited HKMA licence or SFC-authorised fund", jp: "has no cited FSA registration or registered distributor", global: "has a cited presence in one APAC jurisdiction only" }
+      options: [["sg", "Singapore (MAS)"], ["hk", "Hong Kong (HKMA/SFC)"], ["jp", "Japan (FSA)"], ["uae", "UAE (CBUAE / VARA / ADGM)"], ["us", "United States (GENIUS Act)"], ["global", "Global / Cross-Border APAC"]],
+      // Shown so coverage boundaries are visible; no operator in the verified register has a cited licence here yet.
+      empty: { uae: NO_COVERAGE, us: NO_COVERAGE },
+      pass: { sg: "has a cited MAS licence or MAS-regulated fund", hk: "has a cited HKMA licence or SFC-authorised fund", jp: "has a cited FSA registration or registered distributor", uae: "has a cited CBUAE, VARA or ADGM licence or registration", us: "has a cited US federal or state payment stablecoin licence", global: "has cited global reach, or a presence in more than one APAC jurisdiction" },
+      fail: { sg: "has no cited MAS licence or MAS-regulated fund", hk: "has no cited HKMA licence or SFC-authorised fund", jp: "has no cited FSA registration or registered distributor", uae: "has no cited CBUAE, VARA or ADGM licence or registration. " + NO_COVERAGE, us: "has no cited US federal or state payment stablecoin licence. " + NO_COVERAGE, global: "has a cited presence in one APAC jurisdiction only" }
     },
     access: {
       label: "Access tier",
@@ -80,6 +83,9 @@
     }
   };
 
+  // Circle's MPI licence appears in research-sources.md, but the sources cited for Circle
+  // (themigration, usyc, jproutes) are market-data and Japan-route sources, not licensing sources.
+  var CIRCLE_MPI = "Reported; licensing register source not cited in current register.";
   var SG_CONTEXT = "MAS consulted on 1 Sep 2026 (P015-2026) on the law needed for its single-currency stablecoin framework. Stablecoins outside that framework remain regulated as digital payment tokens.";
   var HK_CONTEXT = "Hong Kong’s Stablecoins Ordinance has been in force since 1 Aug 2025. HKMA has said the total number of licences will remain “very limited”.";
   var JP_CONTEXT = "Japan’s amended Payment Services Act allows three issuer routes: banks, trust companies and fund transfer service providers.";
@@ -88,14 +94,14 @@
   var OPERATORS = [
     { id: "circle", name: "Circle", product: "USDC & USYC", cat: ["stablecoin", "mmf", "dual"], jur: ["sg", "jp", "global"], access: "nonus",
       category: "Stablecoin (USDC) and tokenised Treasury fund (USYC)",
-      regulator: "MAS Major Payment Institution licence (Singapore). In Japan, USDC is distributed by registered exchanges.",
+      regulator: "MAS Major Payment Institution licence (Singapore): " + CIRCLE_MPI + " In Japan, USDC is distributed by registered exchanges.",
       scale: [["$68.84B", "USDC market cap", "20 Dec 2026"], ["~$2.52B", "USYC on-chain value", "19 Dec 2026"]],
       rails: "USDC: 16 chains. USYC: BNB Chain, Ethereum and others.",
       accessText: "Investor eligibility: " + ND.toLowerCase(),
       accessWhy: "Singapore and Japan availability is cited, but not which investors may hold USYC.",
       facts: ["USDC’s on-chain market cap was $68.84B across 16 chains on 20 Dec 2026.", "USYC’s on-chain value was about $2.52B on 19 Dec 2026, roughly 20–22% of tracked on-chain Treasury exposure."],
-      structure: ["USYC is a tokenised Treasury and short-duration yield fund, which Circle acquired through Hashnote.", "USDC reserve composition: not publicly disclosed in the cited sources."],
-      footprint: ["Singapore: MAS Major Payment Institution licence.", "Japan: a second exchange registered to distribute USDC in Aug 2026."],
+      structure: ["USYC is a tokenised Treasury and short-duration yield fund, which Circle acquired through Hashnote.", "USDC reserve composition: not stated in cited sources."],
+      footprint: ["Singapore: MAS Major Payment Institution licence (" + CIRCLE_MPI.charAt(0).toLowerCase() + CIRCLE_MPI.slice(1, -1) + ").", "Japan: a second exchange registered to distribute USDC in Aug 2026."],
       sources: ["themigration", "usyc", "jproutes"] },
     { id: "paxos", name: "Paxos", product: "USDG (Global Dollar)", cat: ["stablecoin"], jur: ["sg"], access: "nonus",
       category: "Stablecoin",
@@ -104,7 +110,7 @@
       rails: null, accessText: "Investor eligibility: " + ND.toLowerCase(),
       accessWhy: "Issuance from Singapore is cited, but not which investors may use it.",
       facts: ["USDG’s global market cap passed $1.5B and more than doubled in 2026."],
-      structure: ["Issued by Paxos Digital Singapore Pte. Ltd. in partnership with the Global Dollar Network.", "Reserve composition: not publicly disclosed in the cited sources."],
+      structure: ["Issued by Paxos Digital Singapore Pte. Ltd. in partnership with the Global Dollar Network.", "Reserve composition: not stated in cited sources."],
       footprint: ["Singapore: the issuing entity is regulated by MAS.", SG_CONTEXT],
       sources: ["stableregistry", "cryptoeconomy"], context: ["mas"] },
     { id: "straitsx", name: "StraitsX", product: "XSGD & XUSD", cat: ["stablecoin"], jur: ["sg", "global"], access: "nonus",
@@ -115,18 +121,18 @@
       accessText: "Investor eligibility: " + ND.toLowerCase(),
       accessWhy: "ASEAN and APAC payment rails are cited, but not which investors may use them.",
       facts: ["XUSD supply was $37.1M in Dec 2026: $35.0M on BNB Smart Chain and $2.15M on Ethereum.", "StraitsX has announced an expansion to Monad in 2027."],
-      structure: ["Two single-currency stablecoins: XSGD (Singapore dollar) and XUSD (US dollar).", "Reserve composition: not publicly disclosed in the cited sources."],
+      structure: ["Two single-currency stablecoins: XSGD (Singapore dollar) and XUSD (US dollar).", "Reserve composition: not stated in cited sources."],
       footprint: ["Headquartered in Singapore, with ASEAN and APAC cross-border payment rails.", "MAS licences PS20200475, PS20200656, PS20200657 and PS20200658.", SG_CONTEXT],
       sources: ["xusd", "xsgd", "monad"], context: ["mas"] },
     { id: "hsbc", name: "HSBC", product: "HSBC RedCoin & HSBC Orion", cat: ["stablecoin"], jur: ["hk"], access: "retail",
       category: "Bank-issued stablecoin and tokenisation platform",
       regulator: "HKMA stablecoin issuer licence, granted 10 Apr 2026 (Hong Kong)",
       scale: [[null, "RedCoin supply", ""]],
-      rails: "PayMe. Blockchain: not publicly disclosed.",
-      accessText: "Retail users on PayMe. Institutional terms: not publicly disclosed.",
+      rails: "PayMe. Blockchain: not stated in cited sources.",
+      accessText: "Retail users on PayMe. Institutional terms: not stated in cited sources.",
       accessWhy: "RedCoin launched for retail users on PayMe; institutional terms are not stated.",
       facts: ["One of the first two issuers licensed by HKMA, on 10 Apr 2026.", "Launched HSBC RedCoin for retail users on PayMe on 23 Oct 2026."],
-      structure: ["RedCoin is issued by The Hongkong and Shanghai Banking Corporation Limited.", "HSBC Orion is the bank’s tokenisation platform. Its volume is not publicly disclosed in the cited sources.", "RedCoin reserve composition: not publicly disclosed in the cited sources."],
+      structure: ["RedCoin is issued by The Hongkong and Shanghai Banking Corporation Limited.", "HSBC Orion is the bank’s tokenisation platform. Its volume is not stated in cited sources.", "RedCoin reserve composition: not stated in cited sources."],
       footprint: ["Hong Kong: licensed under the Stablecoins Ordinance.", HK_CONTEXT],
       sources: ["hkrulebook"] },
     { id: "anchorpoint", name: "Anchorpoint Financial", product: "HKDAP", cat: ["stablecoin"], jur: ["hk"], access: "inst",
@@ -136,7 +142,7 @@
       rails: null, accessText: "Institutional beta access since 12 Aug 2026",
       accessWhy: "Only an institutional beta rollout is cited.",
       facts: ["One of the first two issuers licensed by HKMA, on 10 Apr 2026.", "Began the institutional beta rollout of HKDAP on 12 Aug 2026.", "Completed Hong Kong’s first digital fund investment use case in Sep 2026, with ChinaAMC, OSL HK and Standard Chartered."],
-      structure: ["HKDAP is a licensed Hong Kong dollar stablecoin issued by Anchorpoint Financial Limited.", "Reserve composition: not publicly disclosed in the cited sources."],
+      structure: ["HKDAP is a licensed Hong Kong dollar stablecoin issued by Anchorpoint Financial Limited.", "Reserve composition: not stated in cited sources."],
       footprint: ["Hong Kong: licensed under the Stablecoins Ordinance.", HK_CONTEXT],
       sources: ["hkrulebook", "anchorpoint"] },
     { id: "jpyc", name: "JPYC Inc.", product: "JPYC", cat: ["stablecoin"], jur: ["jp"], access: "nonus",
@@ -146,51 +152,51 @@
       rails: null, accessText: "Investor eligibility: " + ND.toLowerCase(),
       accessWhy: "Issuance in Japan is cited, but not which investors may use it.",
       facts: ["Registered with Japan’s FSA on 18 Aug 2025.", "Began issuing its yen stablecoin on 27 Oct 2025."],
-      structure: ["Issued through the fund transfer service provider route of the Payment Services Act.", "Reserve composition: not publicly disclosed in the cited sources."],
+      structure: ["Issued through the fund transfer service provider route of the Payment Services Act.", "Reserve composition: not stated in cited sources."],
       footprint: ["Japan: FSA-registered.", JP_CONTEXT],
       sources: ["jproutes"] },
     { id: "franklin", name: "Franklin Templeton", product: "BENJI (FOBXX) & DBS Singapore retail fund", cat: ["mmf"], jur: ["sg", "global"], access: "retail",
       category: "Tokenised MMF",
       regulator: "MAS-regulated retail tokenised fund, with DBS Bank (Singapore)",
       scale: [["$3.3B", "Issuer holdings", "19 Dec 2026"], [null, "Singapore fund AUM", ""]],
-      rails: "Multi-chain. Chain names: not publicly disclosed.",
+      rails: "Multi-chain. Chain names: not stated in cited sources.",
       accessText: "Retail and institutional, through DBS in Singapore",
       accessWhy: "Retail and institutional access through DBS is cited.",
       facts: ["The largest tokenised Treasury issuer globally, with $3.3B in holdings on 19 Dec 2026.", "Announced Singapore’s first MAS-regulated tokenised retail money market fund with DBS Bank on 10 Nov 2025."],
-      structure: ["The Singapore product is the Franklin Onchain U.S. Dollar Short-Term Money Market Fund.", "BENJI is the token linked to the FOBXX money market fund.", "Size of the Singapore fund: not publicly disclosed in the cited sources."],
+      structure: ["The Singapore product is the Franklin Onchain U.S. Dollar Short-Term Money Market Fund.", "BENJI is the token linked to the FOBXX money market fund.", "Size of the Singapore fund: not stated in cited sources."],
       footprint: ["Singapore: retail and institutional access through DBS Bank.", "Global: multi-chain distribution."],
       sources: ["franklin33", "franklindbs"] },
     { id: "blackrock", name: "BlackRock", product: "BUIDL", cat: ["mmf"], jur: ["global"], access: "inst",
       category: "Tokenised liquidity / MMF",
       regulator: null, regulatorNote: "No APAC licence is cited. Singapore and Hong Kong institutional desks gain access through Securitize.",
-      scale: [["$2.08B", "BUIDL AUM", "Dec 2026"], ["$2.38B", "BUIDL AUM", "Nov 2026"]],
+      scale: [["$2.08B–$2.38B", "BUIDL AUM, reported range (not a trend)", "Nov–Dec 2026"]],
       rails: "Ethereum and other chains, through Securitize",
       accessText: "Qualified Purchasers and institutions only",
       accessWhy: "It is limited to Qualified Purchasers and institutions.",
       jurNote: { sg: "Singapore institutional desks can gain access through Securitize.", hk: "Hong Kong institutional desks can gain access through Securitize." },
-      facts: ["AUM ranged from $2.08B to $2.38B across Nov–Dec 2026.", "DeFi and institutional allocators use BUIDL as underlying collateral or reserves."],
+      facts: ["AUM is reported as a range of $2.08B–$2.38B for Nov–Dec 2026. The source gives one range with no month attached to either end, so it shows no direction of change.", "DeFi and institutional allocators use BUIDL as underlying collateral or reserves."],
       structure: ["Full name: BlackRock USD Institutional Digital Liquidity Fund, offered through Securitize.", "Fixed net asset value of $1.00."],
-      footprint: ["Global institutional access, including Singapore and Hong Kong desks through Securitize.", "APAC licence: not publicly disclosed in the cited sources."],
+      footprint: ["Global institutional access, including Singapore and Hong Kong desks through Securitize.", "APAC licence: not stated in cited sources."],
       sources: ["castle", "cryptonews"] },
     { id: "ondo", name: "Ondo Finance", product: "USDY & OUSG", cat: ["mmf"], jur: ["global"], access: "nonus",
       category: "Tokenised US Treasury and yield assets",
       regulator: null, regulatorNote: "No APAC licence is cited. USDY is structured for non-US investors.",
       scale: [["$2.68B", "USDY and OUSG combined", "20 Dec 2026"]],
-      rails: null, accessText: "USDY: non-US investors, including APAC. OUSG eligibility: not publicly disclosed.",
+      rails: null, accessText: "USDY: non-US investors, including APAC. OUSG eligibility: not stated in cited sources.",
       accessWhy: "USDY is for non-US investors, including APAC; OUSG eligibility is not stated.",
       facts: ["Combined yield assets were $2.68B on 20 Dec 2026.", "USDY accounted for about $2.37B and OUSG for $313.2M, held across 77 wallets."],
       structure: ["OUSG is backed by money market funds from BlackRock (BUIDL), Franklin Templeton (BENJI), Fidelity, WisdomTree and FundBridge.", "USDY is structured specifically for non-US investors."],
-      footprint: ["Global distribution outside the US, including APAC and Europe.", "APAC licence: not publicly disclosed in the cited sources."],
+      footprint: ["Global distribution outside the US, including APAC and Europe.", "APAC licence: not stated in cited sources."],
       sources: ["rwatracker", "rwaf"] },
     { id: "chinaamc", name: "ChinaAMC (Hong Kong) & Standard Chartered", product: "HKD & USD Digital Money Market Funds", cat: ["mmf"], jur: ["hk"], access: "retail",
       category: "Tokenised MMF (HKD and USD)",
       regulator: "SFC-authorised fund (Hong Kong)",
       scale: [[null, "Fund AUM", ""]],
-      rails: "Libeara infrastructure; PantherTrade trading. Blockchain: not publicly disclosed.",
+      rails: "Libeara infrastructure; PantherTrade trading. Blockchain: not stated in cited sources.",
       accessText: "Retail and institutional",
       accessWhy: "The funds are described as retail and institutional.",
       facts: ["The HKD Digital Money Market Fund launched on 28 Feb 2025 as APAC’s first retail tokenised fund.", "24/7 regulated retail trading began on PantherTrade, part of Futu Holdings, on 26 Oct 2026.", "Completed Hong Kong’s first fund transaction settled in HKDAP, with OSL HK and Anchorpoint, in Sep 2026."],
-      structure: ["Standard Chartered is tokenisation agent and custodian, using Libeara infrastructure.", "Launch date of the USD fund: not publicly disclosed in the cited sources."],
+      structure: ["Standard Chartered is tokenisation agent and custodian, using Libeara infrastructure.", "Launch date of the USD fund: not stated in cited sources."],
       footprint: ["Hong Kong: SFC-authorised."],
       sources: ["ledger", "catalyx", "cammf", "anchorpoint"] }
   ];
@@ -199,7 +205,7 @@
 
   /* ---------------------------------------------- institutional due diligence
      Structured fields, filled ONLY where a source in research-sources.md
-     states the value. null renders as "Not publicly disclosed"; the optional
+     states the value. null renders as "Not stated in cited sources"; the optional
      note says, in plain words, what the cited sources do and do not say.
      link: [sourceId, note] points to the cited source that reports the
      licence. None of the cited sources is a regulator's own register entry. */
@@ -217,8 +223,8 @@
   // sourceTier: strongest kind of source behind the operator's own record (not regulatory context).
   var DD = {
     circle: { tier: "Secondary", licence: true,
-      entity: [null, "A MAS Major Payment Institution licence is cited, but not the name of the licensed entity."],
-      link: [null, "No licence number or register link is cited for the MAS licence."],
+      entity: [null, "A MAS Major Payment Institution licence is reported in the research file, but not the name of the licensed entity."],
+      link: [null, "No licence number or register link is cited for the MAS licence. " + CIRCLE_MPI + " The sources cited for Circle (USDC market cap, USYC and Japan issuer routes) are not licensing sources."],
       custodian: [null, "USDC reserve custodians are not named in the cited sources."] },
     paxos: { tier: "Secondary", licence: true,
       entity: ["Paxos Digital Singapore Pte. Ltd.", "Cited as the MAS-regulated Major Payment Institution entity that issues USDG."],
@@ -292,11 +298,13 @@
     ["2025-02-28", "ChinaAMC launches its HKD Digital Money Market Fund", "APAC’s first retail tokenised fund, with Standard Chartered as tokenisation agent and custodian.", ["mmf"], ["chinaamc"], ["ledger", "catalyx"]]
   ].map(function (n) { return { date: n[0], title: n[1], text: n[2], cats: n[3], ops: n[4], sources: n[5] }; });
 
+  // bars: [value, label, as-of, optional upper bound]. A fourth element draws a range
+  // (reported low to high), not two readings and not a trend.
   var CHART = [
     { op: "franklin", label: "Franklin Templeton", sub: "Issuer total", bars: [[3.3, "$3.3B", "19 Dec 2026"]] },
     { op: "ondo", label: "Ondo Yield Assets", sub: "USDY and OUSG", bars: [[2.68, "$2.68B", "20 Dec 2026"]] },
     { op: "circle", label: "Circle USYC", sub: "Single product", bars: [[2.52, "~$2.52B", "19 Dec 2026"]] },
-    { op: "blackrock", label: "BlackRock BUIDL", sub: "Single product", bars: [[2.38, "$2.38B", "Nov 2026"], [2.08, "$2.08B", "Dec 2026"]] }
+    { op: "blackrock", label: "BlackRock BUIDL", sub: "Single product, reported range", bars: [[2.08, "$2.08B–$2.38B", "Nov–Dec 2026 reported range", 2.38]] }
   ];
 
   /* --------------------------------------------------------------- helpers */
@@ -345,12 +353,21 @@
     return [
       ["name", o.name], ["product", o.product], ["category", o.category],
       ["licensing", (o.regulator || "") + " " + (o.regulatorNote || "")],
-      ["scale", o.scale.map(function (s) { return (s[0] || ND) + " " + s[1] + " " + s[2]; }).join(" ")],
-      ["chains and rails", o.rails || ND], ["access", o.accessText],
+      ["scale", o.scale.map(function (s) { return (s[0] || "") + " " + s[1] + " " + s[2]; }).join(" ")],
+      ["chains and rails", o.rails || ""], ["access", o.accessText],
       ["verified facts", o.facts.join(" ")], ["structure", o.structure.join(" ")], ["APAC footprint", o.footprint.join(" ")],
-      ["due-diligence fields", DD_FIELDS.map(function (f) { return ddText(o, f[0]) + " " + o.dd[f[0]].note; }).join(" ")]
-    ];
+      // Only stated DD values. Gap fields and DD notes (which explain gaps and provenance) are not indexed.
+      ["due-diligence fields", DD_FIELDS.filter(function (f) { return o.dd[f[0]].value; })
+        .map(function (f) { return ddText(o, f[0]); }).join(" ")]
+    ].map(function (f) { return [f[0], stripGaps(f[1])]; });
   }
+  // Removes the gap marker wherever it sits inside data text (e.g. "Reserve composition:
+  // not stated in cited sources."), and the Circle attribution caveat, so gap words never hit.
+  function reEscape(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  var GAP_RE = new RegExp("[^.;:]*:?\\s*" + reEscape(ND) + "\\.?", "gi");
+  var CAVEAT_RE = new RegExp(reEscape(CIRCLE_MPI.slice(0, -1)) + "\\.?", "gi");
+  var NO_LICENCE_RE = /No APAC licence is cited\.?/gi;
+  function stripGaps(text) { return String(text || "").replace(CAVEAT_RE, " ").replace(NO_LICENCE_RE, " ").replace(GAP_RE, " "); }
   function terms() { return state.q.toLowerCase().split(/\s+/).filter(Boolean); }
   // Returns the fields that matched, or null when any term is missing.
   function keywordHits(o) {
@@ -362,6 +379,11 @@
       else if (hits.indexOf(found[0][0]) === -1) hits.push(found[0][0]);
     });
     return all ? hits : null;
+  }
+  // Query terms that do not appear in any searchable field of the operator.
+  function missingTerms(o) {
+    var text = searchFields(o).map(function (f) { return f[1]; }).join(" ").toLowerCase();
+    return terms().filter(function (t) { return text.indexOf(t) === -1; });
   }
   function passesGate(o, gate, value) {
     if (!value) return true;
@@ -381,7 +403,9 @@
       if (g === "access") out.push("Access tier is " + optionLabel(g, o.access) + ", not " + optionLabel(g, v) + ". " + o.accessWhy);
       else out.push(GATES[g].label + ": " + GATES[g].fail[v] + "." + (o.jurNote && o.jurNote[v] ? " " + o.jurNote[v] : ""));
     });
-    if (keywordHits(o) === null) out.push("Keyword “" + state.q + "” does not appear in its entry.");
+    var miss = missingTerms(o);
+    if (miss.length) out.push("Missing keyword " + (miss.length === 1 ? "term" : "terms") + ": " +
+      miss.map(function (t) { return "“" + t + "”"; }).join(", ") + " (not found in its entry).");
     return out.join(" ");
   }
   function activeGates() { return Object.keys(GATES).filter(function (g) { return state[g]; }); }
@@ -393,13 +417,16 @@
       var opts = [["", "All"]].concat(GATES[g].options);
       if (!box.children.length) {
         box.innerHTML = opts.map(function (o) {
-          return '<button type="button" class="filter-pill" data-value="' + o[0] + '">' + esc(o[1]) + ' <span class="n"></span></button>';
+          var none = GATES[g].empty && GATES[g].empty[o[0]];
+          return '<button type="button" class="filter-pill' + (none ? " is-empty-coverage" : "") + '" data-value="' + esc(o[0]) + '"' +
+            (none ? ' title="' + esc(none) + '"' : "") + ">" + esc(o[1]) + ' <span class="n"></span>' +
+            (none ? '<span class="visually-hidden"> ' + esc(none) + "</span>" : "") + "</button>";
         }).join("");
       }
       Array.prototype.forEach.call(box.children, function (b) {
         var v = b.getAttribute("data-value");
         b.setAttribute("aria-pressed", String(state[g] === v));
-        b.querySelector(".n").textContent = pool.filter(function (o) { return passesGate(o, g, v); }).length;
+        b.querySelector(".n").textContent = "(" + pool.filter(function (o) { return passesGate(o, g, v); }).length + ")";
       });
     });
   }
@@ -454,14 +481,18 @@
     $("summary").innerHTML = "<strong>Showing " + shown.length + " of " + OPERATORS.length + " operators</strong>" +
       (parts.length ? " matching " + esc(parts.join(" and ")) + "." : ". No filters are set.");
     $("gate-notes").innerHTML = activeGates().map(function (g) {
-      return "<li>" + esc(optionLabel(g, state[g])) + " means the operator " + esc(GATES[g].pass[state[g]]) + ".</li>";
+      var none = GATES[g].empty && GATES[g].empty[state[g]];
+      return "<li>" + esc(optionLabel(g, state[g])) + " means the operator " + esc(GATES[g].pass[state[g]]) + "." + (none ? " <strong>" + esc(none) + "</strong>" : "") + "</li>";
     }).join("");
     $("reset").hidden = !parts.length;
 
     $("rows").innerHTML = shown.map(rowHtml).join("");
     document.querySelector(".op-table").hidden = !shown.length;
     $("empty").hidden = !!shown.length;
-    if (!shown.length) $("empty").textContent = "No operator passes every filter. Set one filter back to All, or see below why each was filtered out.";
+    var emptyJur = state.jurisdiction && GATES.jurisdiction.empty[state.jurisdiction];
+    if (!shown.length) $("empty").textContent = emptyJur
+      ? optionLabel("jurisdiction", state.jurisdiction) + " (0): " + emptyJur + " The option is shown so the map’s coverage boundary is visible; it is not a finding that no issuer operates there."
+      : "No operator passes every filter. Set one filter back to All, or see below why each was filtered out.";
 
     $("excluded").hidden = !hidden.length;
     $("excluded-h").textContent = "Why " + plural(hidden.length, "operator") + (hidden.length === 1 ? " was" : " were") + " filtered out";
@@ -510,8 +541,14 @@
 
   /* ----------------------------------------------------------------- chart */
   var tip = $("tooltip");
-  function showTip(html, x, y) {
-    tip.innerHTML = html; tip.hidden = false;
+  // Built from plain-text data attributes with textContent; no HTML is stored or injected.
+  function showTip(bar, x, y) {
+    var title = document.createElement("strong");
+    title.textContent = bar.getAttribute("data-tip-title") || "";
+    tip.textContent = "";
+    tip.appendChild(title);
+    tip.appendChild(document.createTextNode(bar.getAttribute("data-tip-body") || ""));
+    tip.hidden = false;
     var w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.max(8, Math.min(x + 12, document.documentElement.clientWidth - w - 8)) + "px";
     tip.style.top = (y + h + 20 > window.innerHeight ? y - h - 12 : y + 14) + "px";
@@ -521,25 +558,39 @@
   function renderChart() {
     var box = $("chart"), W = Math.round(box.clientWidth);
     if (!W) return;
-    var narrow = W < 560, left = narrow ? 0 : 160, right = narrow ? 142 : 150, barH = 20, max = 3.3;
+    var narrow = W < 560, left = narrow ? 0 : 160, right = narrow ? 230 : 260, barH = 20, max = 3.3;
     var x = function (v) { return left + v / max * (W - left - right); };
     var y = 4, body = "";
+    var E = SuiteUtils.escapeHtml;
     CHART.forEach(function (r) {
       var top = y;
       if (narrow) {
-        body += '<text class="bar-label" x="0" y="' + (y + 13) + '">' + r.label + '<tspan dx="6" style="font-weight:400;fill:var(--ink-secondary)">' + r.sub + "</tspan></text>";
+        body += '<text class="bar-label" x="0" y="' + (y + 13) + '">' + E(r.label) + '<tspan dx="6" style="font-weight:400;fill:var(--ink-secondary)">' + E(r.sub) + "</tspan></text>";
         y += 20;
       } else {
         var mid = y + (r.bars.length * (barH + 4) - 4) / 2;
-        body += '<text class="bar-label" x="0" y="' + (mid - 1) + '">' + r.label + '</text><text x="0" y="' + (mid + 14) + '">' + r.sub + "</text>";
+        body += '<text class="bar-label" x="0" y="' + (mid - 1) + '">' + E(r.label) + '</text><text x="0" y="' + (mid + 14) + '">' + E(r.sub) + "</text>";
       }
-      r.bars.forEach(function (b, i) {
-        var x1 = x(b[0]), earlier = r.bars.length > 1 && i === 0;
-        body += '<g class="bar' + (earlier ? " earlier" : "") + '" tabindex="0" role="button" data-op="' + r.op + '" data-tip="' + esc("<strong>" + r.label + ": " + b[1] + "</strong>" + r.sub + ", " + b[2]) +
-          '" aria-label="' + r.label + ", " + b[1] + ", " + b[2] + '. Open operator.">' +
-          '<rect class="hit" x="' + (left + 1) + '" y="' + (y - 2) + '" width="' + (W - left - 2) + '" height="' + (barH + 4) + '"/>' +
-          '<path class="fill" d="M' + left + " " + y + "H" + (x1 - 4) + "a4 4 0 0 1 4 4v" + (barH - 8) + "a4 4 0 0 1-4 4H" + left + 'z"/>' +
-          '<text class="bar-value" x="' + (x1 + 8) + '" y="' + (y + 15) + '">' + b[1] + '<tspan dx="6" style="font-weight:400;font-size:12px;fill:var(--ink-secondary)">' + b[2] + "</tspan></text></g>";
+      r.bars.forEach(function (b) {
+        var hi = b[3], isRange = typeof hi === "number";
+        var x1 = x(b[0]), xEnd = isRange ? x(hi) : x1;
+        var tipBody = isRange
+          ? "Reported AUM range for Nov–Dec 2026: $" + b[0].toFixed(2) + "B to $" + hi.toFixed(2) + "B. A range, not a trend: the source attaches no month to either end."
+          : r.sub + ", " + b[2];
+        var shape;
+        if (isRange) {
+          // Pale floor up to the reported low, then a bracketed band from low to high.
+          shape = '<path class="fill range-floor" d="M' + left + " " + y + "H" + x1 + "v" + barH + "H" + left + 'z"/>' +
+            '<rect class="range-band" x="' + x1 + '" y="' + (y + 2) + '" width="' + Math.max(2, xEnd - x1) + '" height="' + (barH - 4) + '" rx="2"/>' +
+            '<path class="range-cap" d="M' + x1 + " " + (y - 1) + "v" + (barH + 2) + "M" + xEnd + " " + (y - 1) + "v" + (barH + 2) + '"/>';
+        } else {
+          shape = '<path class="fill" d="M' + left + " " + y + "H" + (x1 - 4) + "a4 4 0 0 1 4 4v" + (barH - 8) + "a4 4 0 0 1-4 4H" + left + 'z"/>';
+        }
+        body += '<g class="bar' + (isRange ? " is-range" : "") + '" tabindex="0" role="button" data-op="' + E(r.op) + '"' +
+          ' data-tip-title="' + E(r.label + ": " + b[1]) + '" data-tip-body="' + E(tipBody) + '"' +
+          ' aria-label="' + E(r.label + ", " + b[1] + ", " + b[2] + (isRange ? ", a reported range, not a trend" : "") + ". Open operator.") + '">' +
+          '<rect class="hit" x="' + (left + 1) + '" y="' + (y - 2) + '" width="' + (W - left - 2) + '" height="' + (barH + 4) + '"/>' + shape +
+          '<text class="bar-value" x="' + (xEnd + 8) + '" y="' + (y + 15) + '">' + E(b[1]) + '<tspan dx="6" style="font-weight:400;font-size:12px;fill:var(--ink-secondary)">' + E(b[2]) + "</tspan></text></g>";
         y += barH + 4;
       });
       y = Math.max(y, top + 32) + (narrow ? 12 : 16);
@@ -783,7 +834,7 @@
     $("compare-table").innerHTML = head + "<tbody>" + body + "</tbody>";
     $("compare-table").style.setProperty("--cols", ops.length);
     $("compare-desc").textContent = "Comparing " + plural(ops.length, "operator") + ". Data as of " + SuiteUtils.formatDate(AS_OF) +
-      ". “Not publicly disclosed” means the cited sources are silent. Nothing here is scored or ranked.";
+      ". “Not stated in cited sources” means the cited sources are silent. Nothing here is scored or ranked.";
     $("diff-summary").textContent = diffCount + " of " + COMPARE_ROWS.filter(function (r) { return !r.noDiff; }).length + " fields differ";
   }
   function focusables() {
@@ -870,7 +921,7 @@
       return "<li>" + esc(s[0]) + (s[2] ? " (" + (s[2] === "official" ? "Official" : "Issuer") + ")" : "") + '<span class="url">' + esc(s[1]) + "</span></li>";
     }).join("") + "</ol></section>";
   }
-  var PACK_NOTE = '<p class="pack-note">“Not publicly disclosed” means the sources in research-sources.md do not state the value. It is not a finding that the value does not exist. Public information only; not legal, regulatory or investment advice.</p>';
+  var PACK_NOTE = '<p class="pack-note">“Not stated in cited sources” means the sources in research-sources.md do not state the value. It is not a finding that the value does not exist. Public information only; not legal, regulatory or investment advice.</p>';
   function buildPrintPack() {
     var ops, html;
     if (state.pins.length) {
@@ -916,7 +967,7 @@
       title: shortlist ? "APAC operator shortlist: side-by-side due diligence" : "APAC stablecoin & tokenised MMF operators: filtered view",
       subtitle: shortlist ? "Pinned: " + ops.map(function (o) { return o.name; }).join(", ") : plural(ops.length, "operator") + " of " + OPERATORS.length + " passing the active filters",
       filters: shortlist ? ["Shortlist of " + ops.length].concat(filters.length ? ["table filters: " + filters.join(", ")] : []) : filters,
-      scope: "Data as of " + SuiteUtils.formatDate(AS_OF) + ". Every value comes from research-sources.md; “Not publicly disclosed” marks where those sources are silent.",
+      scope: "Data as of " + SuiteUtils.formatDate(AS_OF) + ". Every value comes from research-sources.md; “Not stated in cited sources” marks where those sources are silent.",
       source: "APAC Institutional Stablecoin & Tokenised MMF Operator Map · Public sources only",
       print: openDialog !== false
     });
@@ -1006,7 +1057,7 @@
   });
   chart.addEventListener("pointermove", function (e) {
     var b = e.target.closest(".bar");
-    if (b && e.pointerType !== "touch") showTip(b.getAttribute("data-tip"), e.clientX, e.clientY); else hideTip();
+    if (b && e.pointerType !== "touch") showTip(b, e.clientX, e.clientY); else hideTip();
   });
   chart.addEventListener("pointerleave", hideTip);
   window.addEventListener("scroll", hideTip, { passive: true });

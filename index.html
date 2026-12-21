@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
 <title>APAC Institutional Stablecoin &amp; Tokenised MMF Operator Map</title>
 <meta name="description" content="Ten stablecoin and tokenised money market fund operators active in APAC, compared on licensing, scale, rails and investor access. As of 21 Dec 2026.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230F6B66'/%3E%3Cpath d='M4 4v8M4 5h8M4 8h6M4 11h4' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
@@ -34,7 +35,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Regulated operators mapped</div>
         <div class="kpi-value">10</div>
-        <div class="kpi-sub">Eight have a cited APAC licence, registration or authorised fund. BlackRock and Ondo do not.</div>
+        <div class="kpi-sub">Eight have a cited APAC licence, registration or authorised fund (Circle’s MAS licence is reported without a licensing source). BlackRock and Ondo do not.</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Largest tokenised Treasury issuer</div>
@@ -58,7 +59,7 @@
 
       <div class="card filters" role="search" aria-label="Filter operators">
         <div class="filter-row" role="group" aria-labelledby="fl-c"><span class="filter-label" id="fl-c">Category</span><div class="filter-group" data-gate="category"></div></div>
-        <div class="filter-row" role="group" aria-labelledby="fl-j"><span class="filter-label" id="fl-j">APAC jurisdiction</span><div class="filter-group" data-gate="jurisdiction"></div></div>
+        <div class="filter-row" role="group" aria-labelledby="fl-j"><span class="filter-label" id="fl-j">Jurisdiction</span><div class="filter-group" data-gate="jurisdiction"></div></div>
         <div class="filter-row" role="group" aria-labelledby="fl-a"><span class="filter-label" id="fl-a">Access tier</span><div class="filter-group" data-gate="access"></div></div>
         <div class="filter-row" role="group" aria-labelledby="fl-l"><span class="filter-label" id="fl-l">APAC licence</span><div class="filter-group" data-gate="licence"></div></div>
         <div class="filter-row">
@@ -96,7 +97,7 @@
         </table>
         <div class="empty-state" id="empty" hidden></div>
       </div>
-      <p class="table-note">“Not publicly disclosed” means the sources cited on this page do not state it. Check the operator’s own documents before relying on it. Pin 2 to 4 operators to compare their due-diligence fields side by side.</p>
+      <p class="table-note">“Not stated in cited sources” means the sources cited on this page do not state it. Check the operator’s own documents before relying on it. Pin 2 to 4 operators to compare their due-diligence fields side by side.</p>
 
       <details class="excluded" id="excluded" hidden>
         <summary id="excluded-h"></summary>
@@ -117,8 +118,8 @@
           <ul>
             <li><strong>Do not add the bars together.</strong> Ondo’s OUSG is itself backed by BUIDL and BENJI, among other funds, so a total would count some assets twice.</li>
             <li><strong>The scopes differ.</strong> Franklin Templeton is an issuer total, Ondo combines USDY and OUSG, and USYC and BUIDL are single products.</li>
-            <li><strong>BUIDL is shown twice</strong> because the sources give two readings, $2.38B in November and $2.08B in December 2026.</li>
-            <li><strong>ChinaAMC is absent</strong> because its fund size is not publicly disclosed in the cited sources.</li>
+            <li><strong>BUIDL is a reported range, not a trend.</strong> The source register gives $2.08B–$2.38B for Nov–Dec 2026 with no month attached to either end. The pale bar runs to the low end; the bracketed band spans the range. It does not show AUM rising or falling.</li>
+            <li><strong>ChinaAMC is absent</strong> because its fund size is not stated in cited sources.</li>
           </ul>
         </div>
       </div>
@@ -148,12 +149,13 @@
     <p>Every figure and date here comes from the public sources below, retrieved on 21 Dec 2026. Many are secondary: trade press, industry guides and data aggregators. Those published by a regulator, standard-setter or industry body are marked “Official”, and those published by a company named on this page are marked “Issuer”.</p>
     <p><strong>How filtering works.</strong> Each filter is a pass or fail test, and an operator must pass every one you set. Nothing is scored, weighted or ranked.</p>
     <ul>
+      <li><strong>Keyword.</strong> Searches stated values only. The gap marker “Not stated in cited sources” and the notes explaining a gap are not searchable, so words such as “not”, “stated” or “cited” do not match every operator. A filtered-out operator lists the query terms it is missing.</li>
       <li><strong>Category.</strong> An operator passes if it offers that product type, so Circle passes all three. “Tokenised MMF” includes tokenised Treasury and yield products such as USYC, USDY and OUSG.</li>
-      <li><strong>APAC jurisdiction.</strong> Singapore, Hong Kong and Japan require a cited local licence, registration, authorised fund or registered distributor. “Global / Cross-Border APAC” means global or cross-border reach is cited, or the operator is present in more than one APAC jurisdiction.</li>
+      <li><strong>Jurisdiction.</strong> Singapore, Hong Kong and Japan require a cited local licence, registration, authorised fund or registered distributor. UAE and United States options are listed to show the coverage boundary: they currently show (0) because there are no operators in the current verified register for these jurisdictions yet. That is a gap in this map, not a finding that no licensed issuer operates there. “Global / Cross-Border APAC” means global or cross-border reach is cited, or the operator is present in more than one APAC jurisdiction.</li>
       <li><strong>Access tier.</strong> Each operator sits in one tier. “Institutional Only” means only institutional access is cited. “Retail &amp; Institutional” means a retail channel is cited. “Non-US / APAC Eligible” means the sources say where the product is available but do not fully state which investor classes may use it.</li>
     </ul>
-    <p><strong>APAC licence.</strong> “APAC-licensed only” keeps operators with a cited APAC licence, registration or authorised fund in the research file. BlackRock (BUIDL) and Ondo (USDY, OUSG) have none cited, so they carry a “No cited APAC licence” flag. The flag means the sources are silent, not that no licence exists.</p>
-    <p><strong>Due-diligence fields.</strong> Licensed entity, licence or register link, custodian or reserve trustee, redemption timing, institutional minimum, attestation or audit cadence, and bank settlement rails are filled only where a source in the research file states them. Everywhere else they read “Not publicly disclosed”, with a note on what the sources do say. Licence links point to the cited source that reports the licence; none of the cited sources is a regulator’s own register entry.</p>
+    <p><strong>APAC licence.</strong> “APAC-licensed only” keeps operators with a cited APAC licence, registration or authorised fund in the research file. BlackRock (BUIDL) and Ondo (USDY, OUSG) have none cited, so they carry a “No cited APAC licence” flag. The flag means the sources are silent, not that no licence exists. Circle’s MAS Major Payment Institution licence is listed in the research file, but the sources cited for Circle are not licensing sources, so it is marked “Reported; licensing register source not cited in current register”.</p>
+    <p><strong>Due-diligence fields.</strong> Licensed entity, licence or register link, custodian or reserve trustee, redemption timing, institutional minimum, attestation or audit cadence, and bank settlement rails are filled only where a source in the research file states them. Everywhere else they read “Not stated in cited sources”, with a note on what the sources do say. Licence links point to the cited source that reports the licence; none of the cited sources is a regulator’s own register entry.</p>
     <p><strong>Source tier and freshness.</strong> Each operator shows the strongest kind of source behind its record: “Official” (regulator or standard-setter), “Issuer” (published by the operator) or “Secondary” (trade press, guides, aggregators). Each record also carries the date it was last checked against its sources; after 30 days it shows “Verify freshness”.</p>
     <p><strong>Shortlist.</strong> Pinning does not score or rank anything. The comparison shows fields in the same order for every operator and marks rows where the values differ.</p>
     <p><strong>Scale.</strong> Stablecoin figures are tokens in circulation; fund figures are assets or on-chain value. They measure different things and are not ranked against each other.</p>
