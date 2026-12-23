@@ -22,6 +22,14 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000> in a browser.
 
+## Tests
+
+Regression tests use Node's built-in test runner (Node 18+), with no dependencies:
+
+```bash
+node --test
+```
+
 ## Files
 
 | File | Purpose |
@@ -30,6 +38,8 @@ Then open <http://localhost:8000> in a browser.
 | `styles.css` | Layout, components and local font loading |
 | `tokens.css` | Shared design tokens (colours, type, spacing) |
 | `app.js` | Data, filters and rendering |
+| `suite-utils.js` | Shared CSV, URL-state, toast, date and print helpers |
+| `tests/` | Regression tests (`node --test`) |
 | `fonts/` | Inter and Source Serif 4 (SIL Open Font License), served locally so the page works offline |
 
 ## Data and sources
