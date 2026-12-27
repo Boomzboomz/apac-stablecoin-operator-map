@@ -85,14 +85,20 @@
 
   // Circle's MPI licence appears in research-sources.md, but the sources cited for Circle
   // (themigration, usyc, jproutes) are market-data and Japan-route sources, not licensing sources.
+  // It is therefore modelled as "reported", never as "cited": it does not pass the APAC licence
+  // or Singapore filters, is not counted as cited, and does not export as "Yes".
   var CIRCLE_MPI = "Reported; licensing register source not cited in current register.";
+  var CIRCLE_MPI_NOTE = "Circle’s MAS Major Payment Institution licence is reported, but no licensing source is cited for it.";
   var SG_CONTEXT = "MAS consulted on 1 Sep 2026 (P015-2026) on the law needed for its single-currency stablecoin framework. Stablecoins outside that framework remain regulated as digital payment tokens.";
   var HK_CONTEXT = "Hong Kong’s Stablecoins Ordinance has been in force since 1 Aug 2025. HKMA has said the total number of licences will remain “very limited”.";
   var JP_CONTEXT = "Japan’s amended Payment Services Act allows three issuer routes: banks, trust companies and fund transfer service providers.";
 
   // scale: [value or null, product, as-of]
+  // jur: jurisdictions substantiated by the cited sources (drives the Jurisdiction filter).
+  // jurReported: jurisdictions where a licence is only reported, without a cited licensing source.
   var OPERATORS = [
-    { id: "circle", name: "Circle", product: "USDC & USYC", cat: ["stablecoin", "mmf", "dual"], jur: ["sg", "jp", "global"], access: "nonus",
+    { id: "circle", name: "Circle", product: "USDC & USYC", cat: ["stablecoin", "mmf", "dual"], jur: ["jp", "global"], jurReported: ["sg"], access: "nonus",
+      jurNote: { sg: CIRCLE_MPI_NOTE }, licenceNote: CIRCLE_MPI_NOTE,
       category: "Stablecoin (USDC) and tokenised Treasury fund (USYC)",
       regulator: "MAS Major Payment Institution licence (Singapore): " + CIRCLE_MPI + " In Japan, USDC is distributed by registered exchanges.",
       scale: [["$68.84B", "USDC market cap", "20 Dec 2026"], ["~$2.52B", "USYC on-chain value", "19 Dec 2026"]],
@@ -200,8 +206,12 @@
       footprint: ["Hong Kong: SFC-authorised."],
       sources: ["ledger", "catalyx", "cammf", "anchorpoint"] }
   ];
-  var byId = {};
+  // Prototype-free map; look up untrusted ids (URL, storage, DOM) only through opById.
+  var byId = Object.create(null);
   OPERATORS.forEach(function (o) { byId[o.id] = o; });
+  function opById(id) {
+    return typeof id === "string" && Object.prototype.hasOwnProperty.call(byId, id) ? byId[id] : null;
+  }
 
   /* ---------------------------------------------- institutional due diligence
      Structured fields, filled ONLY where a source in research-sources.md
@@ -221,43 +231,54 @@
   var HK_LINK_NOTE = "Secondary report of the HKMA licence granted on 10 Apr 2026. The HKMA register URL itself is not in the cited sources.";
   // last_verified: every record was checked against research-sources.md, retrieved 21 Dec 2026.
   // sourceTier: strongest kind of source behind the operator's own record (not regulatory context).
+  // licence: "cited"    an APAC licence, registration or authorised fund is stated by a source cited for the operator;
+  //          "reported" a licence is reported in the research file, but no cited source substantiates it;
+  //          "none"     no APAC licence is cited.
+  // Only "cited" passes the APAC licence filter, counts as cited and exports as "Yes".
+  var LICENCE_STATUS = {
+    cited: { label: "Yes", csv: "Yes" },
+    reported: { label: "Reported; licensing source not cited", csv: "No (reported; licensing source not cited)",
+      title: "A licence is reported in the research file, but no source cited for this operator substantiates it" },
+    none: { label: "No cited APAC licence", csv: "No (no cited APAC licence)",
+      title: "The research file cites no APAC licence, registration or authorised fund for this operator" }
+  };
   var DD = {
-    circle: { tier: "Secondary", licence: true,
+    circle: { tier: "Secondary", licence: "reported",
       entity: [null, "A MAS Major Payment Institution licence is reported in the research file, but not the name of the licensed entity."],
       link: [null, "No licence number or register link is cited for the MAS licence. " + CIRCLE_MPI + " The sources cited for Circle (USDC market cap, USYC and Japan issuer routes) are not licensing sources."],
       custodian: [null, "USDC reserve custodians are not named in the cited sources."] },
-    paxos: { tier: "Secondary", licence: true,
+    paxos: { tier: "Secondary", licence: "cited",
       entity: ["Paxos Digital Singapore Pte. Ltd.", "Cited as the MAS-regulated Major Payment Institution entity that issues USDG."],
       link: [null, "No licence number or register link is cited."] },
-    straitsx: { tier: "Secondary", licence: true,
+    straitsx: { tier: "Secondary", licence: "cited",
       entity: [null, "Four MAS Major Payment Institution licences are cited, but not the name of the licensed entity."],
       link: [null, "Licence numbers PS20200475, PS20200656, PS20200657 and PS20200658 are cited without a register link."],
       rails: [null, "ASEAN and APAC cross-border payment rails are mentioned, but no bank settlement rail is named."] },
-    hsbc: { tier: "Secondary", licence: true,
+    hsbc: { tier: "Secondary", licence: "cited",
       entity: ["The Hongkong and Shanghai Banking Corporation Limited", "Licensed by HKMA under the Stablecoins Ordinance on 10 Apr 2026."],
       link: ["hkrulebook", HK_LINK_NOTE],
       rails: [null, "Retail distribution through PayMe is cited; bank settlement rails are not."] },
-    anchorpoint: { tier: "Issuer", licence: true,
+    anchorpoint: { tier: "Issuer", licence: "cited",
       entity: ["Anchorpoint Financial Limited", "Licensed by HKMA under the Stablecoins Ordinance on 10 Apr 2026."],
       link: ["hkrulebook", HK_LINK_NOTE],
       rails: [null, "One fund transaction settled in HKDAP (Sep 2026) is cited; bank settlement rails are not."] },
-    jpyc: { tier: "Secondary", licence: true,
+    jpyc: { tier: "Secondary", licence: "cited",
       entity: ["JPYC Inc.", "Registered with Japan’s FSA as a Fund Transfer Service Provider on 18 Aug 2025."],
       link: ["jproutes", "Secondary summary of the FSA registration. The FSA register URL itself is not in the cited sources."] },
-    franklin: { tier: "Issuer", licence: true,
+    franklin: { tier: "Issuer", licence: "cited",
       entity: [null, "The fund (Franklin Onchain U.S. Dollar Short-Term Money Market Fund) and DBS Bank are named, but not the MAS-licensed entity."],
       link: ["franklindbs", "Issuer press release announcing the MAS-regulated fund with DBS Bank. Not a register entry."],
       rails: [null, "Access through DBS Bank is cited; bank settlement rails are not."] },
-    blackrock: { tier: "Secondary", licence: false,
+    blackrock: { tier: "Secondary", licence: "none",
       entity: [null, "No APAC licence is cited."],
       link: [null, "No APAC licence is cited."],
       custodian: [null, "Offered through Securitize; a custodian or trustee is not named."],
       minimum: [null, "Eligibility is cited (Qualified Purchasers and institutions), but not a minimum amount."] },
-    ondo: { tier: "Secondary", licence: false,
+    ondo: { tier: "Secondary", licence: "none",
       entity: [null, "No APAC licence is cited."],
       link: [null, "No APAC licence is cited."],
       custodian: [null, "OUSG is backed by money market funds from BlackRock, Franklin Templeton, Fidelity, WisdomTree and FundBridge; a custodian or trustee is not named."] },
-    chinaamc: { tier: "Secondary", licence: true,
+    chinaamc: { tier: "Secondary", licence: "cited",
       entity: [null, "The fund is cited as SFC-authorised, but the licensed manager entity is not named."],
       link: [null, "No SFC product register link is cited."],
       custodian: ["Standard Chartered (tokenisation agent and custodian)", "Uses Libeara tokenisation infrastructure."],
@@ -267,7 +288,9 @@
     var d = DD[o.id];
     o.last_verified = "2026-12-21";
     o.sourceTier = d.tier;
-    o.hasCitedApacLicence = d.licence;
+    o.licenceStatus = LICENCE_STATUS[d.licence] ? d.licence : "none";
+    o.hasCitedApacLicence = o.licenceStatus === "cited";
+    o.jurReported = o.jurReported || [];
     o.dd = {};
     DD_FIELDS.forEach(function (f) {
       var v = d[f[0]] || [null, ""];
@@ -326,20 +349,30 @@
 
   /* ---------------------------------------------------------- activity log */
   var LOG_KEY = "apac-operator-map.activity.v1";
+  var LOG_MAX = 200;
+  // Storage is untrusted: keep only well-formed { at, action, operators } records.
+  function cleanLogEntry(e) {
+    if (!e || Object.prototype.toString.call(e) !== "[object Object]") return null;
+    if (typeof e.action !== "string" || !e.action || typeof e.at !== "string" || isNaN(Date.parse(e.at))) return null;
+    var ops = Array.isArray(e.operators) ? e.operators.filter(function (id) { return typeof id === "string"; }) : [];
+    return { at: e.at, action: e.action, operators: ops };
+  }
   function readLog() {
-    try { var v = JSON.parse(localStorage.getItem(LOG_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    var v;
+    try { v = JSON.parse(localStorage.getItem(LOG_KEY)); } catch (e) { return []; }
+    return Array.isArray(v) ? v.map(cleanLogEntry).filter(Boolean).slice(-LOG_MAX) : [];
   }
   function log(entries) {
     var at = new Date().toISOString();
     var all = readLog().concat(entries.map(function (e) { return { at: at, action: e[0], operators: e[1] }; }));
-    try { localStorage.setItem(LOG_KEY, JSON.stringify(all.slice(-200))); } catch (e) { /* storage blocked: skip logging */ }
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(all.slice(-LOG_MAX))); } catch (e) { /* storage blocked: skip logging */ }
     renderLog();
   }
   function renderLog() {
     var entries = readLog();
     $("log-count").textContent = entries.length ? plural(entries.length, "entry").replace("entrys", "entries") + ", newest first." : "No entries yet.";
     $("log-list").innerHTML = entries.slice().reverse().map(function (e) {
-      var names = (Array.isArray(e.operators) ? e.operators : []).map(function (id) { return byId[id] ? byId[id].name : id; }).join(", ");
+      var names = e.operators.map(function (id) { var o = opById(id); return o ? o.name : id; }).join(", ");
       return "<li>" + esc(new Date(e.at).toLocaleString("en-GB")) + " · " + esc(e.action) + ": " + esc(names) + "</li>";
     }).join("");
     $("log-clear").hidden = !entries.length;
@@ -401,7 +434,10 @@
       var v = state[g];
       if (passesGate(o, g, v)) return;
       if (g === "access") out.push("Access tier is " + optionLabel(g, o.access) + ", not " + optionLabel(g, v) + ". " + o.accessWhy);
-      else out.push(GATES[g].label + ": " + GATES[g].fail[v] + "." + (o.jurNote && o.jurNote[v] ? " " + o.jurNote[v] : ""));
+      else {
+        var note = g === "licence" ? o.licenceNote : g === "jurisdiction" && o.jurNote ? o.jurNote[v] : "";
+        out.push(GATES[g].label + ": " + GATES[g].fail[v] + "." + (note ? " " + note : ""));
+      }
     });
     var miss = missingTerms(o);
     if (miss.length) out.push("Missing keyword " + (miss.length === 1 ? "term" : "terms") + ": " +
@@ -474,7 +510,7 @@
   function renderTable() {
     var shown = OPERATORS.filter(function (o) { return passesAll(o); });
     var hidden = OPERATORS.filter(function (o) { return shown.indexOf(o) === -1; });
-    if (state.open && shown.indexOf(byId[state.open]) === -1) state.open = "";
+    if (state.open && shown.indexOf(opById(state.open)) === -1) state.open = "";
 
     var parts = activeGates().map(function (g) { return GATES[g].label + ": " + optionLabel(g, state[g]); });
     if (state.q) parts.push("Keyword: “" + state.q + "”");
@@ -531,8 +567,10 @@
     $("q").value = "";
   }
   function openFromChart(id) {
+    var o = opById(id);
+    if (!o) return;
     hideTip();
-    if (!passesAll(byId[id])) clearFilters();
+    if (!passesAll(o)) clearFilters();
     state.open = "";
     update();
     toggle(id, true);
@@ -609,6 +647,7 @@
   function catLabel(c) { return NEWS_CATS.filter(function (x) { return x[0] === c; })[0][1]; }
 
   function renderNews() {
+    if (!opById(state.newsOp)) state.newsOp = "";
     var list = newsMatches();
     $("news-cats").innerHTML || ($("news-cats").innerHTML = [["", "All"]].concat(NEWS_CATS).map(function (c) {
       return '<button type="button" class="filter-pill" data-cat="' + c[0] + '">' + c[1] + "</button>";
@@ -618,7 +657,7 @@
 
     var parts = [];
     if (state.newsCat) parts.push("category " + catLabel(state.newsCat));
-    if (state.newsOp) parts.push("operator " + byId[state.newsOp].name);
+    if (state.newsOp) parts.push("operator " + opById(state.newsOp).name);
     $("news-summary").innerHTML = "<strong>Showing " + list.length + " of " + NEWS.length + " developments</strong>" + (parts.length ? " matching " + esc(parts.join(" and ")) : ", newest first") + ".";
 
     $("news-list").innerHTML = list.map(function (n) {
@@ -630,7 +669,7 @@
     if (!list.length) {
       var any = state.newsOp && NEWS.some(function (n) { return n.ops.indexOf(state.newsOp) !== -1; });
       $("news-empty").textContent = state.newsOp && !any
-        ? "The cited sources give no dated development for " + byId[state.newsOp].name + ". Its figures are in the comparison table."
+        ? "The cited sources give no dated development for " + opById(state.newsOp).name + ". Its figures are in the comparison table."
         : "No development matches both filters. Set the category or operator back to All.";
     }
     renderExportNote();
@@ -650,7 +689,7 @@
       exportedAt: new Date().toISOString(),
       filters: {
         operators: { category: gate("category"), jurisdiction: gate("jurisdiction"), accessTier: gate("access"), apacLicence: gate("licence"), keyword: state.q || null },
-        developments: { category: state.newsCat ? catLabel(state.newsCat) : "All", operator: state.newsOp ? byId[state.newsOp].name : "All" }
+        developments: { category: state.newsCat ? catLabel(state.newsCat) : "All", operator: opById(state.newsOp) ? opById(state.newsOp).name : "All" }
       },
       operators: OPERATORS.filter(function (o) { return passesAll(o); }).map(function (o) {
         return {
@@ -660,7 +699,8 @@
           accessTier: optionLabel("access", o.access), access: o.accessText,
           scale: o.scale.map(function (s) { return { measure: s[1], value: s[0] || ND, asOf: s[2] || null }; }),
           chainsAndRails: o.rails || ND, facts: o.facts, structure: o.structure, apacFootprint: o.footprint,
-          hasCitedApacLicence: o.hasCitedApacLicence, sourceTier: o.sourceTier, lastVerified: o.last_verified,
+          reportedJurisdictions: o.jurReported.map(function (j) { return optionLabel("jurisdiction", j); }),
+          hasCitedApacLicence: o.hasCitedApacLicence, apacLicenceStatus: o.licenceStatus, sourceTier: o.sourceTier, lastVerified: o.last_verified,
           dueDiligence: DD_FIELDS.reduce(function (acc, f) { acc[f[1]] = { value: ddText(o, f[0]), note: o.dd[f[0]].note || null }; return acc; }, {}),
           sources: src(o.sources.concat(o.context || []))
         };
@@ -695,9 +735,14 @@
     return SuiteUtils.isStale(o.last_verified, 30) ? "Verify freshness (over 30 days)" : "Within 30 days";
   }
   function licenceFlagHtml(o) {
-    return o.hasCitedApacLicence ? "" : '<div class="flag-line"><span class="badge-warn-licence" title="The research file cites no APAC licence, registration or authorised fund for this operator">No cited APAC licence</span></div>';
+    var s = LICENCE_STATUS[o.licenceStatus];
+    return o.hasCitedApacLicence ? "" : '<div class="flag-line"><span class="badge-warn-licence" title="' + esc(s.title) + '">' + esc(s.label) + "</span></div>";
   }
-  function licenceFlagText(o) { return o.hasCitedApacLicence ? "Yes" : "No cited APAC licence"; }
+  function licenceFlagText(o) { return LICENCE_STATUS[o.licenceStatus].label; }
+  function licenceCellHtml(o) {
+    return (o.hasCitedApacLicence ? '<span class="dd-value">Yes</span>' : licenceFlagHtml(o)) +
+      (o.licenceNote ? '<small class="dd-note">' + esc(o.licenceNote) + "</small>" : "");
+  }
   function ddText(o, key) {
     var f = o.dd[key];
     if (key === "link") return f.value ? SOURCES[f.value][1] : ND;
@@ -713,7 +758,7 @@
     return '<dl class="dd-list">' + DD_FIELDS.map(function (f) {
       return "<div><dt>" + esc(f[1]) + "</dt><dd>" + ddHtml(o, f[0]) + "</dd></div>";
     }).join("") +
-      "<div><dt>APAC licence cited</dt><dd>" + (o.hasCitedApacLicence ? '<span class="dd-value">Yes</span>' : licenceFlagHtml(o)) + "</dd></div>" +
+      "<div><dt>APAC licence cited</dt><dd>" + licenceCellHtml(o) + "</dd></div>" +
       "<div><dt>Source tier · last verified</dt><dd>" + tierHtml(o) + " " + freshnessHtml(o) + "</dd></div></dl>";
   }
   function scaleText(o) {
@@ -726,8 +771,7 @@
     { label: "Category", text: function (o) { return o.category; } },
     { label: "Primary APAC licensing", text: function (o) { return o.regulator || ND; },
       html: function (o) { return (o.regulator ? esc(o.regulator) : undisclosed + '<small class="dd-note">' + esc(o.regulatorNote) + "</small>"); } },
-    { label: "APAC licence cited", text: licenceFlagText,
-      html: function (o) { return o.hasCitedApacLicence ? "Yes" : licenceFlagHtml(o); } }
+    { label: "APAC licence cited", text: licenceFlagText, html: licenceCellHtml }
   ].concat(DD_FIELDS.map(function (f) {
     return { label: f[1], dd: true, text: function (o) { return ddText(o, f[0]); }, html: function (o) { return ddHtml(o, f[0]); } };
   })).concat([
@@ -747,7 +791,7 @@
   }
 
   /* -------------------------------------------------------------- shortlist */
-  function pinned() { return state.pins.map(function (id) { return byId[id]; }).filter(Boolean); }
+  function pinned() { return state.pins.map(opById).filter(Boolean); }
   function isPinned(id) { return state.pins.indexOf(id) !== -1; }
   function pinButtonHtml(o) {
     var on = isPinned(o.id), full = !on && state.pins.length >= MAX_PINS;
@@ -758,12 +802,13 @@
       (on ? "Pinned" : "Pin") + "</button>";
   }
   function togglePin(id, btn) {
-    if (!byId[id]) return;
+    var op = opById(id);
+    if (!op) return;
     if (isPinned(id)) {
       state.pins = state.pins.filter(function (p) { return p !== id; });
       log([["unpinned", [id]]]);
     } else if (state.pins.length >= MAX_PINS) {
-      SuiteUtils.showToast("The shortlist holds up to 4 operators. Remove one to pin " + byId[id].name + ".", "warn");
+      SuiteUtils.showToast("The shortlist holds up to 4 operators. Remove one to pin " + op.name + ".", "warn");
       return;
     } else {
       state.pins = state.pins.concat(id);
@@ -871,7 +916,8 @@
   var CSV_HEADERS = [
     { key: "id", label: "ID" }, { key: "operator", label: "Operator" }, { key: "product", label: "Product" },
     { key: "category", label: "Category" }, { key: "licensing", label: "Primary APAC licensing" },
-    { key: "jurisdictions", label: "APAC jurisdictions" }, { key: "apacLicence", label: "Has cited APAC licence" },
+    { key: "jurisdictions", label: "APAC jurisdictions (cited)" },
+    { key: "reportedJurisdictions", label: "Reported licence, source not cited" }, { key: "apacLicence", label: "Has cited APAC licence" },
     { key: "accessTier", label: "Access tier" }, { key: "access", label: "Access" }
   ].concat(DD_FIELDS.map(function (f) { return { key: "dd_" + f[0], label: f[1] }; }))
    .concat(DD_FIELDS.map(function (f) { return { key: "ddnote_" + f[0], label: f[1] + " (note)" }; }))
@@ -885,7 +931,8 @@
       id: o.id, operator: o.name, product: o.product, category: o.category,
       licensing: o.regulator || ND + (o.regulatorNote ? ". " + o.regulatorNote : ""),
       jurisdictions: o.jur.map(function (j) { return optionLabel("jurisdiction", j); }).join("; "),
-      apacLicence: o.hasCitedApacLicence ? "Yes" : "No (no cited APAC licence)",
+      reportedJurisdictions: o.jurReported.map(function (j) { return optionLabel("jurisdiction", j); }).join("; "),
+      apacLicence: LICENCE_STATUS[o.licenceStatus].csv,
       accessTier: optionLabel("access", o.access), access: o.accessText,
       scale: scaleText(o), rails: o.rails || ND, tier: o.sourceTier, verified: o.last_verified, fresh: freshnessText(o),
       sourceUrls: sourceIds(o).map(function (id) { return SOURCES[id][1]; }).join(" ; "), asOf: AS_OF
@@ -992,7 +1039,7 @@
     });
     if (typeof s.q === "string") { state.q = s.q.trim().slice(0, 120); $("q").value = state.q; }
     if (Array.isArray(s.pin)) {
-      state.pins = s.pin.filter(function (id, i, a) { return byId[id] && a.indexOf(id) === i; }).slice(0, MAX_PINS);
+      state.pins = s.pin.filter(function (id, i, a) { return opById(id) !== null && a.indexOf(id) === i; }).slice(0, MAX_PINS);
     }
   }
 
@@ -1077,10 +1124,25 @@
     renderLog();
   });
 
+  // KPI copy is derived from the data so it always agrees with the filter counts and exports.
+  function renderKpis() {
+    function names(status) {
+      return OPERATORS.filter(function (o) { return o.licenceStatus === status; }).map(function (o) { return o.name; });
+    }
+    function and(list) { return list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list.join(""); }
+    var cited = names("cited").length, reported = names("reported"), none = names("none");
+    $("kpi-operators").textContent = String(OPERATORS.length);
+    $("kpi-licence").textContent = cited + " " + (cited === 1 ? "has" : "have") + " a cited APAC licence, registration or authorised fund." +
+      (reported.length ? " " + and(reported.map(function (n) { return n + "’s licence"; })) +
+        (reported.length === 1 ? " is" : " are") + " reported, but no licensing source is cited, so " + (reported.length === 1 ? "it is" : "they are") + " not counted." : "") +
+      (none.length ? " " + and(none) + (none.length === 1 ? " has" : " have") + " none cited." : "");
+  }
+
   /* ------------------------------------------------------------------ init */
   $("source-groups").innerHTML = SOURCE_GROUPS.map(function (g) {
     return "<section><h3>" + g[0] + "</h3><ul>" + g[1].map(sourceItem).join("") + "</ul></section>";
   }).join("");
+  renderKpis();
   restoreFromUrl();
   renderLog();
   renderNews();
